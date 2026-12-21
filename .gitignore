@@ -1,0 +1,23 @@
+# Runtime data, backups & local business seed
+data/
+backups/
+outputs/
+reports/
+seed/
+
+# Credentials & marketplace working files
+work/
+.env
+.env.*
+
+# Build & packaging artifacts
+dist/
+dist-validation-*/
+build_cache/
+
+# Python caches & logs
+__pycache__/
+*.pyc
+*.pyo
+*.log
+

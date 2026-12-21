@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>全聚达ERP · 多平台经营管理</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=export-img2">
+  <script>try{if(localStorage.getItem('erp_theme')==='dark')document.documentElement.classList.add('dark')}catch(_){}</script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">聚</span>
+        <div><strong>全聚达ERP</strong><small>多平台经营管理</small></div>
+      </div>
+      <nav aria-label="主导航">
+        <button type="button" class="nav-item active" data-page="dashboard"><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.8"/><rect x="14" y="3" width="7" height="5" rx="1.8"/><rect x="14" y="12" width="7" height="9" rx="1.8"/><rect x="3" y="16" width="7" height="5" rx="1.8"/></svg></span>经营总览</button>
+        <button type="button" class="nav-item" data-page="financial"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18h16"/><path d="M7 14v4"/><path d="M12 10v8"/><path d="M17 6v12"/></svg></span>财务利润</button>
+        <button type="button" class="nav-item" data-page="skus"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span>SKU运营范围</button>
+        <button type="button" class="nav-item" data-page="operators"><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M17.5 14c2 0 3.5 1.3 3.5 3.5"/></svg></span>运营管理</button>
+        <button type="button" class="nav-item" data-page="costs"><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5h5M9.5 13h5M12 7.5v9"/></svg></span>成本与汇率</button>
+        <button type="button" class="nav-item" data-page="interactions"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.5 7.5L4 20.5l1.1-4.1A8.5 8.5 0 1 1 21 12z"/></svg></span>评价与提问<b class="nav-badge" id="navInteractionsBadge" hidden>0</b></button>
+        <button type="button" class="nav-item" data-page="sync"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M17 3.5v3.5h-3.5"/><path d="M7 20.5V17h3.5"/></svg></span>数据更新中心</button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="status-dot"></div>
+        <div><strong>本地运行</strong><small>数据保存在当前电脑</small></div>
+        <button type="button" class="theme-switch-btn" id="themeToggleBtn" title="切换日间/夜间驾驶舱">夜间</button>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">OPERATIONS CONTROL</p>
+          <h1 id="pageTitle">经营总览</h1>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="secondary" id="backDashboard" hidden>← 返回经营总览</button>
+          <span class="last-update" id="lastUpdate">正在读取数据…</span>
+          <button class="primary" id="quickSync">更新昨天</button>
+        </div>
+      </header>
+
+      <section class="page active" id="page-dashboard">
+        <div class="filter-bar dashboard-filter">
+          <label>开始日期<input type="date" id="dashStart"></label>
+          <label>结束日期<input type="date" id="dashEnd"></label>
+          <label>利润口径<select id="dashBasis"><option value="estimated">经营预估</option><option value="financial">财务实际</option></select></label>
+          <div class="filter-field"><span>店铺</span><details class="check-filter"><summary id="dashAccountSummary">全部店铺</summary><div class="check-menu" id="dashAccountChecks"></div></details></div>
+          <div class="filter-field"><span>运营</span><details class="check-filter"><summary id="dashOperatorSummary">全部运营</summary><div class="check-menu" id="dashOperatorChecks"></div></details></div>
+          <label>汇总方式<select id="dashGroup"><option value="sku">按SKU</option><option value="store">按店铺</option><option value="operator">按运营</option></select></label>
+          <label class="search-field">SKU / 商品<input type="search" id="dashSearch" placeholder="输入货号或名称"></label>
+          <label class="switch-row"><input type="checkbox" id="dashSalesOnly" checked><span>只看有销量</span></label>
+          <button class="secondary" id="toggleMetrics">显示指标</button>
+          <button class="primary confirm-filter" id="applyDashboard">确定</button>
+        </div>
+        <div class="metric-picker" id="metricPicker"></div>
+        <div class="kpi-grid" id="kpis"></div>
+        <div class="panel">
+          <div class="panel-head">
+            <div><p class="eyebrow">RANGE PERFORMANCE</p><h2 id="dashboardPanelTitle">商品表现汇总</h2></div>
+            <div class="panel-head-actions">
+              <span class="subtle" id="resultCount">0 条记录</span>
+              <button type="button" class="secondary export-img-btn" id="exportDashboardImage" title="将当前筛选的数据和商品表现汇总生成高清图片，方便复制或下载发送">导出汇总图片</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="dashboard-table">
+              <thead><tr id="dashboardHead"></tr></thead>
+              <tbody id="dashboardRows"></tbody>
+              <tfoot id="dashboardTotals"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-operators">
+        <div class="section-intro">
+          <div><p class="eyebrow">TEAM OWNERSHIP</p><h2>运营管理</h2><p>新建运营后，在SKU列表中直接分配负责人。</p></div>
+          <button class="primary" id="openAddOperator">新建运营</button>
+        </div>
+        <div class="operator-grid" id="operatorCards"></div>
+        <div class="panel">
+          <div class="panel-head">
+            <div><p class="eyebrow">STORE CATALOG</p><h2>抓取店铺商品</h2></div>
+            <span class="subtle" id="catalogScheduleHint">每日 07:30 自动抓取全部店铺 SKU</span>
+          </div>
+          <div class="catalog-toolbar">
+            <label>店铺<select id="catalogAccount"></select></label>
+            <button class="primary" id="syncCatalog">抓取全部SKU</button>
+            <span class="hint" id="catalogHint">新发现的SKU默认不纳入统计，有销售后会自动开启。</span>
+          </div>
+          <div class="table-wrap">
+            <table><thead><tr><th>时间</th><th>平台 / 店铺</th><th>范围</th><th>状态</th><th class="num">抓取</th><th class="num">新增</th><th class="num">更新</th></tr></thead><tbody id="catalogRunRows"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-skus">
+        <div class="section-intro">
+          <div><p class="eyebrow">SKU OWNERSHIP</p><h2>决定哪些商品属于你的运营范围</h2><p>有销售的商品会自动打开「纳入统计」；关闭后只从默认报表隐藏，历史数据不会删除。</p></div>
+          <button class="primary" id="openAddSku">添加SKU</button>
+        </div>
+        <div class="filter-bar compact">
+          <label>平台<select id="skuPlatform"><option value="">全部平台</option><option value="ozon">Ozon</option><option value="wb">Wildberries</option><option value="kaspi">Kaspi</option></select></label>
+          <label>店铺<select id="skuAccountFilter"><option value="">全部店铺</option></select></label>
+          <label>运营人员<select id="skuOperatorFilter"><option value="all">全部运营</option><option value="unassigned">未分配</option></select></label>
+          <label class="search-field">搜索<input type="search" id="skuSearch" placeholder="货号、中文名、平台名"></label>
+          <button class="secondary" id="applySkus">筛选</button>
+        </div>
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="sku-scope-table">
+              <thead><tr><th>纳入统计</th><th>平台 / 店铺</th><th>平台SKU</th><th>WB履约 / 佣金</th><th>商品中文名</th><th>平台商品名</th><th>运营</th><th class="num">财务保本价</th><th>生效日期</th><th>成本项</th><th></th></tr></thead>
+              <tbody id="skuRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-costs">
+        <div class="section-intro">
+          <div><p class="eyebrow">LANDED COST</p><h2>分项成本与多币种换算</h2><p>每个环节可单独设置币种、汇率和生效日期。</p></div>
+          <div class="sku-picker cost-pickers">
+            <label>设置范围<select id="costScope"><option value="sku">按SKU</option><option value="account">按店铺</option></select></label>
+            <label id="costSkuPicker">选择SKU<select id="costSku"></select></label>
+            <label id="costAccountPicker" hidden>选择店铺<select id="costAccount"></select></label>
+          </div>
+        </div>
+        <div class="cost-layout">
+          <div class="panel">
+            <div class="panel-head"><div><p class="eyebrow">COST COMPONENTS</p><h2 id="costSkuTitle">成本组成</h2></div><button class="secondary" id="openAddCost">新增费用</button></div>
+            <form id="standardCostForm" class="standard-cost-form">
+              <div class="standard-cost-head">
+                <div><strong>标准成本设置</strong><small id="standardCostHint">固定金额与售价比例分开计算；留空的项目保持不变</small></div>
+                <label>生效日期<input name="effective_from" type="date" required></label>
+              </div>
+              <div class="standard-cost-grid">
+                <label class="standard-cost-field"><span>进货价 <small>固定</small></span><span class="money-input"><input name="purchase_amount" type="number" min="0" step="0.000001" placeholder="未设置"><select name="purchase_currency"><option>CNY</option><option>RUB</option><option>KZT</option><option>USD</option></select></span></label>
+                <label class="standard-cost-field"><span>运费 <small>固定</small></span><span class="money-input"><input name="freight_amount" type="number" min="0" step="0.000001" placeholder="未设置"><select name="freight_currency"><option>CNY</option><option>RUB</option><option>KZT</option><option>USD</option></select></span></label>
+                <label class="standard-cost-field"><span>尾程 <small>固定</small></span><span class="money-input"><input name="last_mile_amount" type="number" min="0" step="0.000001" placeholder="未设置"><select name="last_mile_currency"><option>RUB</option><option>KZT</option><option>CNY</option><option>USD</option></select></span></label>
+                <label class="standard-cost-field"><span>支付服务费 <small>按售价</small></span><span class="percentage-input"><input name="order_fee_pct" type="number" min="0" max="100" step="0.01" placeholder="未设置"><b>%</b></span></label>
+                <label class="standard-cost-field"><span>取件/退货服务补偿 <small>按售价</small></span><span class="percentage-input"><input name="pickup_return_pct" type="number" min="0" max="100" step="0.01" placeholder="未设置"><b>%</b></span></label>
+                <label class="standard-cost-field"><span>退货 <small>按售价</small></span><span class="percentage-input"><input name="returns_pct" type="number" min="0" max="100" step="0.01" placeholder="未设置"><b>%</b></span></label>
+                <label class="standard-cost-field"><span>海外仓杂费+店铺维度费用 <small>按售价</small></span><span class="percentage-input"><input name="tariff_pct" type="number" min="0" max="100" step="0.01" placeholder="未设置"><b>%</b></span></label>
+                <label class="standard-cost-field"><span>佣金 <small>按售价</small></span><span class="percentage-input"><input name="commission_pct" type="number" min="0" max="100" step="0.01" placeholder="未设置"><b>%</b></span></label>
+                <label class="standard-cost-field"><span>仓储费预留 <small>按售价</small></span><span class="percentage-input"><input name="storage_pct" type="number" min="0" max="100" step="0.01" placeholder="未设置"><b>%</b></span></label>
+                <label class="standard-cost-field"><span>入库验收费预留 <small>按售价</small></span><span class="percentage-input"><input name="acceptance_pct" type="number" min="0" max="100" step="0.01" placeholder="未设置"><b>%</b></span></label>
+                <label class="standard-cost-field"><span>罚款预留 <small>按售价</small></span><span class="percentage-input"><input name="penalty_pct" type="number" min="0" max="100" step="0.01" placeholder="未设置"><b>%</b></span></label>
+                <label class="standard-cost-field"><span>其他平台服务费 <small>按售价</small></span><span class="percentage-input"><input name="other_platform_service_pct" type="number" min="0" max="100" step="0.01" placeholder="未设置"><b>%</b></span></label>
+              </div>
+              <div class="standard-cost-actions"><span class="hint">3 表示售价的 3%，不会按固定金额计算。</span><button type="submit" class="primary">保存标准成本</button></div>
+            </form>
+            <div id="costSummary" class="cost-summary"></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>启用</th><th>费用项</th><th>来源</th><th>金额</th><th>计费方式</th><th>独立汇率</th><th>生效日期</th></tr></thead>
+                <tbody id="costRows"></tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="panel rates-panel">
+            <div class="panel-head">
+              <div><p class="eyebrow">FX RATES</p><h2>汇率</h2></div>
+              <div class="rate-head-actions">
+                <button type="button" class="text-btn" id="syncRatesNow">↻ 获取最新</button>
+                <button type="button" class="text-btn" id="openAddRate">＋新增</button>
+              </div>
+            </div>
+            <p class="hint">汇率定义：1 基础币种 = X 目标币种。每日自动按最新汇率浮动，手工录入同日汇率优先保留。</p>
+            <form id="rateSyncForm" class="rate-sync-box">
+              <label class="switch-row"><input type="checkbox" id="rateAutoEnabled" checked><span>每日自动同步最新汇率</span></label>
+              <div class="rate-sync-grid">
+                <label>数据源
+                  <select id="rateProvider">
+                    <option value="auto">自动（国际+俄央行）</option>
+                    <option value="cbr">俄罗斯央行 (CBR)</option>
+                    <option value="er_api">国际市场 (ER-API)</option>
+                  </select>
+                </label>
+                <label>结汇点差（%）
+                  <span class="percentage-input"><input type="number" id="rateSpreadPercent" min="-20" max="20" step="0.1" value="0"><b>%</b></span>
+                </label>
+              </div>
+              <small class="rate-sync-tip">正数表示结汇汇损上浮（例如填 1.5 表示在中间价基础上 +1.5%）。</small>
+              <div class="rate-sync-actions">
+                <span class="subtle" id="rateSyncStatus">尚未自动同步</span>
+                <button type="submit" class="secondary">保存浮动设置</button>
+              </div>
+            </form>
+            <div id="rateRows" class="rate-list"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page" id="page-interactions">
+        <div class="section-intro">
+          <div>
+            <p class="eyebrow">AI CUSTOMER CARE</p>
+            <h2>买家评价与提问</h2>
+            <p>每小时自动拉取 WB / Ozon 未回复评价与提问；4-5星评价与不涉及具体尺寸/参数/售后的提问可按店铺开关自动回复，其余自动归入待定。</p>
+          </div>
+          <div class="cs-head-actions">
+            <button type="button" class="secondary" id="translateMissingInteractions">补全中文翻译</button>
+            <button type="button" class="secondary" id="openCsConfig">AI 与规则设置</button>
+            <button type="button" class="primary" id="syncInteractionsNow">立即抓取并分类</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="csKpis"></div>
+
+        <div class="panel cs-store-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">PER-STORE AUTO REPLY</p>
+              <h2>各店铺自动回复独立开关</h2>
+            </div>
+            <span class="subtle" id="csModeHint">试运行模式：只分类与起草，不自动发回平台</span>
+          </div>
+          <div class="cs-store-grid" id="csStorePolicies"></div>
+        </div>
+
+        <div class="filter-bar compact cs-filter-bar">
+          <div class="cs-tabs" id="csStatusTabs">
+            <button type="button" class="cs-tab active" data-cs-status="pending_review">待定需人工 <span id="csCountPending">0</span></button>
+            <button type="button" class="cs-tab" data-cs-status="auto_replied">AI已自动回 <span id="csCountAuto">0</span></button>
+            <button type="button" class="cs-tab" data-cs-status="manual_replied">已人工回 <span id="csCountManual">0</span></button>
+            <button type="button" class="cs-tab" data-cs-status="all">全部 <span id="csCountAll">0</span></button>
+          </div>
+          <label>店铺<select id="csAccountFilter"><option value="">全部店铺</option></select></label>
+          <label>类型<select id="csTypeFilter"><option value="">全部类型</option><option value="review">评价</option><option value="question">提问</option></select></label>
+          <label>分类<select id="csCategoryFilter"><option value="">全部分类</option><option value="pending_spec">尺寸/用途待定</option><option value="pending_risk">售后/风险待定</option><option value="auto_praise">好评感谢</option><option value="auto_general">常规互动</option></select></label>
+          <label class="search-field">搜索<input type="search" id="csSearch" placeholder="原文、中文翻译、货号"></label>
+          <button type="button" class="secondary" id="applyCsFilter">筛选</button>
+        </div>
+
+        <div id="interactionList" class="interaction-list"></div>
+      </section>
+
+      <section class="page" id="page-sync">
+        <div class="section-intro">
+          <div><p class="eyebrow">DATA PIPELINE</p><h2>数据更新中心</h2><p>失败时保留原数据，不把未知值写成0。</p></div>
+          <button class="primary" id="openAddAccount">新增店铺 / API</button>
+        </div>
+        <div class="panel account-panel">
+          <div class="panel-head"><div><p class="eyebrow">STORE CONNECTIONS</p><h2>店铺API</h2></div><span class="subtle">密钥经Windows DPAPI加密，页面不回显明文</span></div>
+          <div class="account-grid" id="accountCards"></div>
+        </div>
+        <div class="sync-grid">
+          <form class="panel sync-form" id="syncForm">
+            <div class="panel-head"><div><p class="eyebrow">MANUAL RUN</p><h2>立即更新</h2></div></div>
+            <div class="date-pair"><label>开始<input type="date" name="start" required></label><label>结束<input type="date" name="end" required></label></div>
+            <fieldset><legend>平台</legend>
+              <label class="check-card"><input type="checkbox" name="platform" value="ozon" checked><span><b>Ozon</b><small>销售 + Performance推广</small></span></label>
+              <label class="check-card"><input type="checkbox" name="platform" value="wb" checked><span><b>Wildberries</b><small>销售漏斗 + fullstats</small></span></label>
+              <label class="check-card"><input type="checkbox" name="platform" value="kaspi" checked><span><b>Kaspi</b><small>按交给物流日期，推广费手填</small></span></label>
+            </fieldset>
+            <label class="check-card"><input type="checkbox" name="force_refresh"><span><b>强制重新抓取已有日期</b><small>默认关闭；历史日期直接读取本地快照，最近3天每天最多回刷一次</small></span></label>
+            <button class="primary wide" type="submit">开始更新</button>
+            <button class="secondary wide" type="button" id="recalculate">重新计算成本利润</button>
+          </form>
+          <form class="panel schedule-card" id="scheduleForm">
+            <p class="eyebrow">SCHEDULE</p><h2>自动规则</h2>
+            <label class="switch-row"><input type="checkbox" id="scheduleEnabled"><span>启用ERP内自动抓取</span></label>
+            <div class="interval-row schedule-clock-row"><label>每天自动更新时间<input type="time" id="dailyRunTime" value="12:00" step="60" required></label></div>
+            <div class="schedule-time"><strong id="scheduleTime">12:00</strong><span>北京时间执行</span></div>
+            <ul>
+              <li><label><input type="checkbox" id="weekdaysOnly"> 仅工作日运行</label></li>
+              <li>节后第一个工作日自动补齐</li>
+              <li><label>每次回刷最近 <input class="inline-number" type="number" id="rollingDays" min="1" max="31"> 天</label></li>
+              <li>Kaspi推广费不自动检查</li>
+            </ul>
+            <p class="hint" id="nextRunText"></p>
+            <button class="primary wide" type="submit">保存自动抓取设置</button>
+            <p class="hint">ERP窗口关闭后内置每日任务不会运行；需要全天运行时可再安装Windows计划任务。</p>
+          </form>
+        </div>
+        <div class="finance-section-head">
+          <div><p class="eyebrow">FINANCIAL SETTLEMENT</p><h2>财务报告更新与成本校准</h2><p>根据平台实际结算校准SKU扣费，完成后自动重算经营总览。</p></div>
+          <span class="badge warn">Kaspi暂不支持财务报告API</span>
+        </div>
+        <div class="sync-grid finance-sync-grid">
+          <form class="panel sync-form" id="financialSyncForm">
+            <div class="panel-head"><div><p class="eyebrow">MANUAL FINANCE RUN</p><h2>立即更新财务报告</h2></div></div>
+            <div class="date-pair"><label>报告开始<input type="date" name="start" required></label><label>报告结束<input type="date" name="end" required></label></div>
+            <label class="check-card"><input type="checkbox" name="auto_calibrate_costs" checked disabled><span><b>自动校准SKU成本与平台扣费（已固定开启）</b><small>自动更新可靠归集的佣金、支付费、退货、仓储、罚款及其他平台费；不修改进货价、头程运费、出仓费和无法按SKU精确归集的Ozon店铺级物流费</small></span></label>
+            <label class="check-card"><input type="checkbox" name="force_refresh"><span><b>忽略本地缓存，强制重新抓取</b><small>默认关闭；仅在平台历史账单发生补录或需要重新核对时使用</small></span></label>
+            <div class="finance-platform-note"><span class="platform wb">WB</span> 财务明细API　<span class="platform ozon">Ozon</span> 实现报告 + 现金流</div>
+            <button class="primary wide" type="submit">开始更新财务报告</button>
+          </form>
+          <form class="panel schedule-card" id="financialScheduleForm">
+            <p class="eyebrow">WEEKLY FINANCE SCHEDULE</p><h2>财务自动规则</h2>
+            <label class="switch-row"><input type="checkbox" id="financialScheduleEnabled"><span>启用每周财务报告更新</span></label>
+            <div class="interval-row">
+              <label>每周<select id="financialWeekday"><option value="0">星期一</option><option value="1">星期二</option><option value="2">星期三</option><option value="3">星期四</option><option value="4">星期五</option><option value="5">星期六</option><option value="6">星期日</option></select></label>
+              <label>北京时间<input type="time" id="financialRunTime" value="14:00" step="60" required></label>
+            </div>
+            <ul>
+              <li><label>每次读取最近 <input class="inline-number" type="number" id="financialLookbackDays" min="7" max="93" value="15"> 天财务报告</label></li>
+              <li><label><input type="checkbox" id="financialAutoCalibrate" checked disabled> 更新后自动校准费用并重算利润（已固定开启）</label></li>
+              <li>无销售样本、未匹配或API失败时保留旧值</li>
+              <li>校准完成后自动重算同期经营总览</li>
+            </ul>
+            <p class="hint" id="financialNextRunText"></p>
+            <button class="primary wide" type="submit">保存财务自动规则</button>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><p class="eyebrow">RUN HISTORY</p><h2>执行记录</h2></div><button class="text-btn" id="refreshRuns">刷新</button></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>时间</th><th>平台</th><th>日期范围</th><th>状态</th><th class="num">扫描</th><th class="num">成功</th><th class="num">失败</th><th>说明</th></tr></thead>
+              <tbody id="syncRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="feeCompareDialog">
+    <div class="dialog-card fee-compare-dialog">
+      <div class="dialog-head"><div><p class="eyebrow">FEE RECONCILIATION</p><h2 id="feeCompareTitle">SKU费用差异</h2></div><button type="button" data-close-dialog class="close" aria-label="关闭">×</button></div>
+      <p class="hint" id="feeCompareNote"></p>
+      <div class="fee-compare-summary" id="feeCompareSummary"></div>
+      <div class="table-wrap">
+        <table class="fee-compare-table">
+          <thead><tr><th>费用项</th><th class="num">ERP预计</th><th class="num">财务实际</th><th class="num">差异百分点</th><th class="num">折算差额</th></tr></thead>
+          <tbody id="feeCompareRows"></tbody>
+        </table>
+      </div>
+      <div class="dialog-actions"><button type="button" data-close-dialog class="primary">关闭</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="accountDialog">
+    <form method="dialog" class="dialog-card" id="accountForm" autocomplete="off">
+      <div class="dialog-head"><div><p class="eyebrow">NEW STORE CONNECTION</p><h2>新增店铺与API</h2></div><button type="button" data-close-dialog class="close" aria-label="关闭">×</button></div>
+      <div class="form-grid">
+        <label>平台<select name="platform" id="accountPlatform"><option value="ozon">Ozon</option><option value="wb">Wildberries</option><option value="kaspi">Kaspi</option></select></label>
+        <label>店铺显示名称<input name="name" required placeholder="例如：Реборн Маркет"></label>
+        <label>结算币种<select name="settlement_currency" id="accountCurrency"><option value="RUB">RUB</option><option value="KZT">KZT</option><option value="CNY">CNY</option><option value="USD">USD</option></select></label>
+      </div>
+      <div class="api-fields" data-account-platform="ozon">
+        <h3>Seller API <small>商品、订单、销售数据</small></h3>
+        <div class="form-grid compact-grid">
+          <label>Seller Client-Id<input name="seller_client_id" data-required placeholder="数字Client-Id"></label>
+          <label>Seller Api-Key<input name="seller_api_key" type="password" data-required></label>
+        </div>
+        <h3>Performance API <small>推广数据，可暂不填写</small></h3>
+        <div class="form-grid compact-grid">
+          <label>Performance Client ID<input name="performance_client_id"></label>
+          <label>Performance Client Secret<input name="performance_client_secret" type="password"></label>
+        </div>
+        <p class="hint inline-hint">两套API相互独立。Performance Access Token有效期30分钟，由ERP自动换取，无需手工维护。</p>
+      </div>
+      <div class="api-fields" data-account-platform="wb" hidden>
+        <h3>Wildberries API <small>商品、销售漏斗和推广数据</small></h3>
+        <div class="form-grid compact-grid"><label class="span-2">API Token<input name="api_token_wb" type="password" data-required></label></div>
+      </div>
+      <div class="api-fields" data-account-platform="kaspi" hidden>
+        <h3>Kaspi API <small>订单和成交商品数据</small></h3>
+        <div class="form-grid compact-grid"><label class="span-2">API Token<input name="api_token_kaspi" type="password" data-required></label></div>
+        <p class="hint inline-hint">Kaspi推广费继续手工填写，不会自动检查。</p>
+      </div>
+      <div class="dialog-actions"><button type="button" data-close-dialog class="secondary">取消</button><button type="submit" value="default" class="primary" id="saveAccount">验证并保存</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="performanceDialog">
+    <form method="dialog" class="dialog-card small" id="performanceForm" autocomplete="off">
+      <div class="dialog-head"><div><p class="eyebrow">OZON ADVERTISING CONNECTION</p><h2>配置Performance API</h2></div><button type="button" data-close-dialog class="close" aria-label="关闭">×</button></div>
+      <p class="hint" id="performanceStoreName"></p>
+      <input type="hidden" name="account_id">
+      <div class="form-grid">
+        <label>Performance Client ID<input name="performance_client_id" required></label>
+        <label>Performance Client Secret<input name="performance_client_secret" type="password" required></label>
+      </div>
+      <p class="hint inline-hint">ERP会先验证凭证并加密保存。Access Token有效期30分钟，后续由ERP自动换取。</p>
+      <div class="dialog-actions"><button type="button" data-close-dialog class="secondary">取消</button><button type="submit" class="primary" id="savePerformance">验证并保存</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="costDialog">
+    <form method="dialog" class="dialog-card" id="costForm">
+      <div class="dialog-head"><div><p class="eyebrow">NEW COST ITEM</p><h2>新增费用项</h2></div><button type="button" data-close-dialog class="close" aria-label="关闭">×</button></div>
+      <div class="form-grid">
+        <label>费用类型<select name="category" required><option value="purchase">进货价</option><option value="domestic_freight">国内运费</option><option value="international_freight">国际运费</option><option value="last_mile">尾程</option><option value="order_fee">支付服务费</option><option value="pickup_return_service">取件/退货服务补偿</option><option value="returns">退货</option><option value="tariff">海外仓杂费+店铺维度费用</option><option value="commission">佣金</option><option value="storage">仓储费预留</option><option value="acceptance">入库验收费预留</option><option value="penalty">罚款预留</option><option value="other_platform_service">其他平台服务费</option><option value="inbound_fee">入仓费</option><option value="packaging">包装费</option><option value="misc">杂费</option></select></label>
+        <label>显示名称<input name="label" required placeholder="例如：头程海运"></label>
+        <label>金额<input name="amount" type="number" step="0.000001" required></label>
+        <label>币种<select name="currency"><option>CNY</option><option>RUB</option><option>KZT</option><option>USD</option></select></label>
+        <label>计费方式<select name="allocation_method"><option value="per_unit">按件</option><option value="per_kg">按重量</option><option value="per_m3">按体积</option><option value="per_batch">整批分摊</option><option value="percentage_of_sale">售价百分比</option></select></label>
+        <label>批次数量<input name="basis_quantity" type="number" step="0.01" placeholder="仅整批分摊时填写"></label>
+        <label>独立汇率<input name="exchange_rate_override" type="number" step="0.00000001" placeholder="留空使用系统汇率"></label>
+        <label>生效日期<input name="effective_from" type="date" required></label>
+        <label class="span-2">备注<input name="note" placeholder="费用来源、批次等"></label>
+      </div>
+      <div class="dialog-actions"><button type="button" data-close-dialog class="secondary">取消</button><button type="submit" value="default" class="primary">保存费用项</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="rateDialog">
+    <form method="dialog" class="dialog-card small" id="rateForm">
+      <div class="dialog-head"><div><p class="eyebrow">NEW FX RATE</p><h2>新增汇率</h2></div><button type="button" data-close-dialog class="close" aria-label="关闭">×</button></div>
+      <div class="form-grid">
+        <label>基础币种<select name="base_currency"><option>CNY</option><option>RUB</option><option>KZT</option><option>USD</option></select></label>
+        <label>目标币种<select name="quote_currency"><option>RUB</option><option>KZT</option><option>CNY</option><option>USD</option></select></label>
+        <label>兑换率<input name="rate" type="number" step="0.00000001" required placeholder="1基础币种 = ?目标币种"></label>
+        <label>生效日期<input name="effective_from" type="date" required></label>
+        <label class="span-2">备注<input name="note" placeholder="采购批次、手工锁定等"></label>
+      </div>
+      <div class="dialog-actions"><button type="button" data-close-dialog class="secondary">取消</button><button type="submit" value="default" class="primary">保存汇率</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="skuDialog">
+    <form method="dialog" class="dialog-card" id="skuForm">
+      <div class="dialog-head"><div><p class="eyebrow">NEW SKU</p><h2>添加SKU</h2></div><button type="button" data-close-dialog class="close" aria-label="关闭">×</button></div>
+      <div class="form-grid">
+        <label>平台店铺<select name="account_id" id="skuAccount" required></select></label>
+        <label>平台货号<input name="platform_sku" required></label>
+        <label>内部货号<input name="internal_sku" placeholder="默认与平台货号相同"></label>
+        <label>商品中文名<input name="chinese_name" placeholder="用于经营总览"></label>
+        <label>商品名称<input name="name" required></label>
+        <label>运营人员<select name="operator_id" id="skuOperator"><option value="">待分配</option></select></label>
+        <label id="skuFulfillmentField" hidden>WB发货方式<select name="fulfillment_model"><option value="">稍后设置</option><option value="FBS">FBS 商家仓发至WB</option><option value="FBW">FBW WB仓库发货</option></select></label>
+        <label>开始运营日期<input name="effective_from" type="date"></label>
+        <label>重量 kg<input name="weight_kg" type="number" step="0.001"></label>
+        <label>体积 m³<input name="volume_m3" type="number" step="0.000001"></label>
+      </div>
+      <div class="dialog-actions"><button type="button" data-close-dialog class="secondary">取消</button><button type="submit" value="default" class="primary">添加并纳入统计</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="operatorDialog">
+    <form method="dialog" class="dialog-card small" id="operatorForm">
+      <div class="dialog-head"><div><p class="eyebrow">NEW OPERATOR</p><h2>新建运营</h2></div><button type="button" data-close-dialog class="close" aria-label="关闭">×</button></div>
+      <div class="form-grid">
+        <label>运营姓名<input name="name" required></label>
+        <label>识别颜色<input name="color" type="color" value="#db6b36"></label>
+        <label class="span-2">备注<input name="note" placeholder="负责品类、团队等"></label>
+      </div>
+      <div class="dialog-actions"><button type="button" data-close-dialog class="secondary">取消</button><button type="submit" value="default" class="primary">保存运营</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="csConfigDialog">
+    <form method="dialog" class="dialog-card" id="csConfigForm" autocomplete="off">
+      <div class="dialog-head">
+        <div><p class="eyebrow">GEMINI AI &amp; AUTOMATION</p><h2>评价与提问 AI 设置</h2></div>
+        <button type="button" data-close-dialog class="close" aria-label="关闭">×</button>
+      </div>
+      <div class="cs-setting-group">
+        <label class="cs-setting-row">
+          <span><strong>启用每小时自动抓取</strong><small>后台按间隔自动拉取 WB / Ozon 未回复评价与提问</small></span>
+          <input class="toggle" type="checkbox" id="csEnabled" checked>
+        </label>
+        <label class="cs-setting-row">
+          <span><strong>试运行模式（推荐初期开启）</strong><small>只抓取、分类并生成草稿，暂不自动发回平台</small></span>
+          <input class="toggle" type="checkbox" id="csDryRun" checked>
+        </label>
+        <label class="cs-setting-row">
+          <span><strong>4-5星无字评价走本地模板</strong><small>自动轮换地道俄语感谢语，零 Gemini 额度消耗</small></span>
+          <input class="toggle" type="checkbox" id="csFiveStarTemplate" checked>
+        </label>
+      </div>
+      <div class="form-grid">
+        <label>抓取间隔（分钟）<input type="number" id="csIntervalMinutes" min="15" max="1440" value="60"></label>
+        <label>自动回复最低置信度<input type="number" id="csMinConfidence" min="0.5" max="1" step="0.05" value="0.85"></label>
+        <label>Gemini 模型
+          <select id="csModel">
+            <option value="gemini-2.5-flash">gemini-2.5-flash（推荐 · 免费可用）</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite（高配额轻量）</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          </select>
+        </label>
+        <label>代理地址（可选）<input type="text" id="csProxyUrl" placeholder="留空自动走系统代理（如 127.0.0.1:10808）"></label>
+        <label class="span-2">Gemini API Key（Windows DPAPI 加密存储，不回显明文）
+          <input type="password" id="csGeminiApiKey" placeholder="留空保持当前已保存密钥不变；在 Google AI Studio 免费申请">
+        </label>
+      </div>
+      <p class="hint inline-hint" id="csGeminiKeyHint"></p>
+      <div class="dialog-actions">
+        <button type="button" data-close-dialog class="secondary">取消</button>
+        <button type="submit" value="default" class="primary">保存设置</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="exportImageDialog">
+    <div class="dialog-card export-image-dialog">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">EXPORT SNAPSHOT</p>
+          <h2>商品表现汇总图片</h2>
+        </div>
+        <button type="button" data-close-dialog class="close" aria-label="关闭">×</button>
+      </div>
+      <p class="hint inline-hint" id="exportImageMeta">正在生成高清报表图片…</p>
+      <div class="export-preview-stage">
+        <img id="exportImagePreview" alt="经营总览商品表现汇总图">
+      </div>
+      <div class="dialog-actions">
+        <button type="button" data-close-dialog class="secondary">关闭</button>
+        <button type="button" id="downloadExportImage" class="secondary">下载 PNG</button>
+        <button type="button" id="copyExportImage" class="primary">一键复制图片</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js?v=sku-store-filter2"></script>
+  <script src="/dashboard_export.js?v=1"></script>
+  <script src="/interactions.js?v=rule-45star"></script>
+</body>
+</html>
